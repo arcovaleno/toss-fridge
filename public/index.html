@@ -146,6 +146,130 @@
     white-space: nowrap;
   }
 
+  /* Photo OCR Card (Toss: camera / album -> Workers AI) */
+  .photo-card {
+    background: var(--mint-soft);
+    border: 1px solid var(--mint-line);
+    border-radius: var(--radius);
+    padding: 13px 14px 12px;
+    margin-bottom: 14px;
+  }
+  .photo-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .photo-head-text { min-width: 0; flex: 1 1 0%; }
+  .photo-title {
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 16.5px;
+    font-weight: 400;
+    color: var(--mint);
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+  .photo-desc { font-size: 11.5px; color: #3D5B57; margin-top: 2px; }
+  .photo-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-top: 11px;
+  }
+  .photo-btn {
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid var(--mint-line);
+    background: #FFFFFF;
+    color: var(--mint);
+    font-size: 13.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .photo-btn svg {
+    width: 16px; height: 16px;
+    stroke: currentColor; fill: none; stroke-width: 1.9;
+    stroke-linecap: round; stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  .photo-btn.primary {
+    background: var(--mint);
+    border-color: var(--mint);
+    color: #FFFFFF;
+  }
+  .photo-btn:active { transform: scale(0.98); }
+  .photo-btn:disabled { opacity: 0.6; cursor: default; }
+  .photo-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 9px;
+    padding: 9px 11px;
+    border-radius: 11px;
+    background: #FFFFFF;
+    border: 1px solid var(--mint-line);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--mint);
+  }
+  .photo-spin {
+    width: 15px; height: 15px;
+    border-radius: 999px;
+    border: 2px solid var(--mint-line);
+    border-top-color: var(--mint);
+    animation: photoSpin 0.8s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes photoSpin { to { transform: rotate(360deg); } }
+
+  /* Photo OCR checklist sheet */
+  .ocr-hint { margin: -4px 0 11px; font-size: 12px; color: var(--muted); }
+  .ocr-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 12px;
+  }
+  .ocr-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 10px 11px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card-soft);
+  }
+  .ocr-row.off { opacity: 0.5; }
+  .ocr-chk {
+    width: 24px; height: 24px;
+    margin: 2px 0 0;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ocr-chk input { width: 20px; height: 20px; accent-color: var(--mint); margin: 0; }
+  .ocr-fields {
+    flex: 1 1 0%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ocr-fields .form-inp, .ocr-fields .form-sel {
+    height: 38px;
+    font-size: 13.5px;
+    background: #FFFFFF;
+  }
+  .ocr-sub {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 6px;
+  }
+  .btn-save:disabled { opacity: 0.45; cursor: default; }
+
   /* Filter Chips */
   .chips {
     display: flex;
@@ -598,6 +722,35 @@
 
   <!-- Tab 1: Fridge -->
   <section id="tab-fridge">
+    <!-- Photo OCR Card -->
+    <div class="photo-card" id="photoCard">
+      <div class="photo-head">
+        <div class="ai-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        </div>
+        <div class="photo-head-text">
+          <div class="photo-title">사진으로 한 번에 넣기</div>
+          <div class="photo-desc">냉장고 칸·영수증·라벨 사진으로 자동 등록</div>
+        </div>
+      </div>
+      <div class="photo-actions">
+        <button type="button" class="photo-btn primary" id="btnPhotoCamera">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          카메라 촬영
+        </button>
+        <button type="button" class="photo-btn" id="btnPhotoAlbum">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="m21 15-4.5-4.5L7 20"/></svg>
+          앨범 선택
+        </button>
+      </div>
+      <div class="photo-status hidden" id="photoStatus" role="status" aria-live="polite">
+        <span class="photo-spin" aria-hidden="true"></span>
+        <span id="photoStatusText">AI가 식재료를 찾고 있어요...</span>
+      </div>
+      <input type="file" id="photoCameraInput" accept="image/*" capture="environment" hidden>
+      <input type="file" id="photoAlbumInput" accept="image/*" hidden>
+    </div>
+
     <div class="chips" id="zoneChips">
       <button class="chip active" data-zone="all">전체</button>
       <button class="chip" data-zone="fridge">냉장</button>
@@ -743,6 +896,19 @@
       </div>
     </div>
     <button class="btn-save" id="saveItemBtn">저장하기</button>
+  </div>
+</div>
+
+<!-- Photo OCR Checklist Modal -->
+<div class="backdrop" id="ocrModal">
+  <div class="sheet">
+    <h2 class="sheet-title">
+      <span>사진에서 찾은 식재료</span>
+      <button class="sheet-close" id="closeOcrModalBtn" type="button">✕</button>
+    </h2>
+    <p class="ocr-hint">냉장고에 넣을 것만 체크하고 이름·보관칸·소비기한을 확인해 주세요.</p>
+    <div class="ocr-list" id="ocrList"></div>
+    <button class="btn-save" id="ocrApplyBtn" type="button">선택한 0개 냉장고에 넣기</button>
   </div>
 </div>
 
@@ -1159,6 +1325,254 @@
     items = [];
     saveAll(); renderAll();
     toast('냉장고 목록을 비웠어요');
+  });
+
+  // ---- Photo OCR (Toss: camera / album -> Cloudflare Workers AI fridge-ocr) ----
+  // Endpoint is injected from the GitHub Secret FRIDGE_OCR_ENDPOINT at build time.
+  const OCR_ENDPOINT_RAW = '__FRIDGE_OCR_ENDPOINT__';
+  const btnPhotoCamera = document.getElementById('btnPhotoCamera');
+  const btnPhotoAlbum = document.getElementById('btnPhotoAlbum');
+  const photoStatus = document.getElementById('photoStatus');
+  const photoStatusText = document.getElementById('photoStatusText');
+  const photoCameraInput = document.getElementById('photoCameraInput');
+  const photoAlbumInput = document.getElementById('photoAlbumInput');
+  const ocrModal = document.getElementById('ocrModal');
+  const ocrList = document.getElementById('ocrList');
+  const ocrApplyBtn = document.getElementById('ocrApplyBtn');
+  let photoBusy = false;
+
+  function getOcrEndpoint() {
+    const base = String(OCR_ENDPOINT_RAW || '').trim().replace(/\/+$/, '');
+    if (!base || base.indexOf('__FRIDGE') !== -1) return '';
+    return base + '/ocr';
+  }
+
+  function setPhotoBusy(busy, text) {
+    photoBusy = busy;
+    btnPhotoCamera.disabled = busy;
+    btnPhotoAlbum.disabled = busy;
+    if (busy) {
+      photoStatusText.textContent = text || 'AI가 식재료를 찾고 있어요...';
+      photoStatus.classList.remove('hidden');
+    } else {
+      photoStatus.classList.add('hidden');
+    }
+  }
+
+  async function resizePhotoForOcr(file, maxSide = 1024, quality = 0.82) {
+    let source = null, w = 0, h = 0;
+    if (typeof createImageBitmap === 'function') {
+      try {
+        source = await createImageBitmap(file);
+        w = source.width; h = source.height;
+      } catch { source = null; }
+    }
+    if (!source) {
+      const url = URL.createObjectURL(file);
+      try {
+        source = await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = url;
+        });
+        w = source.naturalWidth || source.width;
+        h = source.naturalHeight || source.height;
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+    if (!w || !h) throw new Error('empty image');
+    if (w > maxSide || h > maxSide) {
+      const sc = maxSide / Math.max(w, h);
+      w = Math.round(w * sc);
+      h = Math.round(h * sc);
+    }
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(source, 0, 0, w, h);
+    if (source && typeof source.close === 'function') source.close();
+    return c.toDataURL('image/jpeg', quality);
+  }
+
+  function guessEmoji(name) {
+    const n = String(name || '');
+    const rules = [
+      [/두부/, 'tofu'],
+      [/우유/, '🥛'],
+      [/계란|달걀|에그/, '🥚'],
+      [/치즈/, '🧀'],
+      [/요거트|요구르트/, '🥣'],
+      [/김치/, '🥘'],
+      [/만두/, '🥟'],
+      [/새우/, '🍤'],
+      [/닭/, '🍗'],
+      [/고기|삼겹|소고기|돼지|목살|차돌|스테이크/, '🥩'],
+      [/생선|연어|고등어|참치|오징어|해산물/, '🐟'],
+      [/상추|깻잎|채소|시금치|양배추|브로콜리|대파|파\b/, '🥬'],
+      [/양파/, '🧅'],
+      [/오이|애호박|호박/, '🥒'],
+      [/당근/, '🥕'],
+      [/버섯/, '🍄'],
+      [/마늘/, '🧄'],
+      [/밥/, '🍚'],
+      [/블루베리|베리|딸기/, '🫐'],
+      [/빵/, '🍞'],
+      [/바나나/, '🍌'],
+      [/사과/, '🍎'],
+      [/토마토/, '🍅'],
+      [/감자|고구마/, '🥔'],
+      [/아이스크림/, '🍦'],
+      [/햄|소시지|베이컨/, '🌭'],
+      [/맥주|소주|와인/, '🍺'],
+      [/커피/, '☕'],
+      [/주스|음료|탄산|콜라|사이다|생수/, '🥤'],
+      [/과자|스낵|젤리|초콜릿/, '🍪'],
+      [/면|라면|파스타/, '🍜'],
+      [/소스|케찹|간장|참기름|양념/, '🧂']
+    ];
+    for (const [re, em] of rules) if (re.test(n)) return em;
+    return '🥗';
+  }
+
+  function openOcrSheet(found) {
+    const rows = found.map(it => {
+      const daysNum = Number(it.expiryDays);
+      const days = Number.isFinite(daysNum) ? Math.max(0, Math.min(3650, Math.round(daysNum))) : 7;
+      const hasDate = typeof it.expiryDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(it.expiryDate);
+      return {
+        checked: true,
+        name: String(it.name || '').slice(0, 40),
+        zone: ZONES[it.zone] ? it.zone : 'fridge',
+        qty: String(it.qty || '').slice(0, 20),
+        exp: hasDate ? it.expiryDate : todayStr(days)
+      };
+    });
+    ocrList.innerHTML = rows.map((it, i) => `
+      <div class="ocr-row" data-idx="${i}">
+        <label class="ocr-chk">
+          <input type="checkbox" data-ocr-chk="${i}" ${it.checked ? 'checked' : ''} aria-label="이 식재료 넣기">
+        </label>
+        <div class="ocr-fields">
+          <input class="form-inp" data-ocr-name="${i}" value="${esc(it.name)}" placeholder="품목 이름" maxlength="40" aria-label="품목 이름">
+          <div class="ocr-sub">
+            <select class="form-sel" data-ocr-zone="${i}" aria-label="보관칸">
+              <option value="fridge" ${it.zone === 'fridge' ? 'selected' : ''}>냉장실</option>
+              <option value="freezer" ${it.zone === 'freezer' ? 'selected' : ''}>냉동실</option>
+              <option value="pantry" ${it.zone === 'pantry' ? 'selected' : ''}>실온</option>
+            </select>
+            <input class="form-inp" type="date" data-ocr-exp="${i}" value="${esc(it.exp)}" aria-label="소비기한">
+          </div>
+          <input class="form-inp" data-ocr-qty="${i}" value="${esc(it.qty)}" placeholder="수량/메모 (예: 1개, 1팩)" maxlength="20" aria-label="수량">
+        </div>
+      </div>
+    `).join('');
+    updateOcrApplyBtn();
+    ocrModal.classList.add('open');
+  }
+
+  function updateOcrApplyBtn() {
+    let n = 0;
+    ocrList.querySelectorAll('[data-ocr-chk]').forEach(c => { if (c.checked) n++; });
+    ocrApplyBtn.textContent = `선택한 ${n}개 냉장고에 넣기`;
+    ocrApplyBtn.disabled = n === 0;
+  }
+
+  function closeOcrModal() {
+    ocrModal.classList.remove('open');
+  }
+
+  ocrList.addEventListener('change', e => {
+    const chk = e.target.closest('[data-ocr-chk]');
+    if (!chk) return;
+    const row = chk.closest('.ocr-row');
+    if (row) row.classList.toggle('off', !chk.checked);
+    updateOcrApplyBtn();
+  });
+
+  document.getElementById('closeOcrModalBtn').addEventListener('click', closeOcrModal);
+  ocrModal.addEventListener('click', e => {
+    if (e.target.id === 'ocrModal') closeOcrModal();
+  });
+
+  ocrApplyBtn.addEventListener('click', () => {
+    const toAdd = [];
+    ocrList.querySelectorAll('.ocr-row').forEach(row => {
+      const chk = row.querySelector('[data-ocr-chk]');
+      if (!chk || !chk.checked) return;
+      const name = (row.querySelector('[data-ocr-name]').value || '').trim();
+      if (!name) return;
+      const zone = row.querySelector('[data-ocr-zone]').value;
+      const expVal = row.querySelector('[data-ocr-exp]').value;
+      const qty = (row.querySelector('[data-ocr-qty]').value || '').trim();
+      toAdd.push({
+        id: 'i' + Date.now() + Math.floor(Math.random() * 999),
+        name,
+        zone: ZONES[zone] ? zone : 'fridge',
+        qty,
+        exp: expVal || todayStr(7),
+        emoji: guessEmoji(name)
+      });
+    });
+    if (!toAdd.length) { toast('냉장고에 넣을 식재료를 체크해 주세요'); return; }
+    toAdd.forEach(x => items.push(x));
+    saveAll();
+    renderAll();
+    closeOcrModal();
+    toast(`${toAdd.length}개를 냉장고에 넣었어요!`);
+  });
+
+  async function handlePhotoFile(file) {
+    if (!file) return;
+    const endpoint = getOcrEndpoint();
+    if (!endpoint) { toast('사진 인식 서버가 아직 연결되지 않았어요'); return; }
+    setPhotoBusy(true, 'AI가 식재료를 찾고 있어요...');
+    try {
+      const image = await resizePhotoForOcr(file, 1024, 0.82);
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image })
+      });
+      let data = null;
+      try { data = await res.json(); } catch { data = null; }
+      if (!res.ok || !data || !data.ok) {
+        if (res.status === 413) toast('사진이 너무 커요. 다시 찍어 주세요');
+        else toast('잠시 후 다시 시도해 주세요');
+        return;
+      }
+      const found = Array.isArray(data.items) ? data.items : [];
+      if (!found.length) {
+        toast('인식할 식재료를 못 찾았어요');
+        return;
+      }
+      openOcrSheet(found);
+    } catch (e) {
+      toast('잠시 후 다시 시도해 주세요');
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
+  function pickPhoto(input) {
+    if (!getOcrEndpoint()) { toast('사진 인식 서버가 아직 연결되지 않았어요'); return; }
+    if (photoBusy) return;
+    input.value = '';
+    input.click();
+  }
+
+  btnPhotoCamera.addEventListener('click', () => pickPhoto(photoCameraInput));
+  btnPhotoAlbum.addEventListener('click', () => pickPhoto(photoAlbumInput));
+  photoCameraInput.addEventListener('change', () => {
+    const f = photoCameraInput.files && photoCameraInput.files[0];
+    handlePhotoFile(f);
+  });
+  photoAlbumInput.addEventListener('change', () => {
+    const f = photoAlbumInput.files && photoAlbumInput.files[0];
+    handlePhotoFile(f);
   });
 
   renderPresets();
